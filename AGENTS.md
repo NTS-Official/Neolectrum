@@ -1798,6 +1798,33 @@ A pass borrows the encoder while it is open, so `flush_shared_encoder` refuses t
 pass is not a thing to do quietly, and the count being non-zero there would be a bug in the caller
 rather than a timing accident.
 
+### The staging ring counted from zero, and it showed up as a black world
+
+The ring that made the uploads cheap had an off-by-one in it, and the way it failed is worth keeping:
+**it did not fail loudly, and it did not look like a memory bug or a synchronisation bug. It looked
+like lighting.**
+
+`finish_staging` marked a buffer `busy_until = submission`, and a buffer was handed out again when
+`busy_until <= SUBMISSIONS_DONE`. Both start at zero - and zero is also what `SUBMISSIONS.fetch_add`
+returns for the *first* submission. So the moment the first flush completed, a buffer that had just
+gone out was indistinguishable from one nothing had ever been written to, and the ring handed it back
+while the GPU was still reading it. The next frame's bytes landed on top of a copy that had not run.
+
+Every texture the game re-uploads per frame came back as another frame's data. The block atlas went
+flat and untextured, the lightmap went black, and a world at **DayTime 26350, time of day 2350 - full
+daylight** - was drawn almost black. All 1045 wgpu validation errors in the log named an unrelated
+pipeline, every `live resources` counter stayed flat, and the memory profile was fine, so every
+instrument this file documents pointed somewhere else.
+
+**The measurement that found it was an A/B, not a reading.** `const STAGING_BYTES` set to `0` makes
+every texture write take the forced submit - the pre-fix path - and the same world came out correct
+and bright; back at `4 * 1024 * 1024` it was black. Two runs, one constant, and the answer was the
+ring rather than the shaders, the lighting, or the vertex formats the errors were about.
+
+The fix stores one past the submission (`busy_until = submission + 1`, and the callback moves
+`SUBMISSIONS_DONE` to the same `+ 1`), so zero keeps its other meaning: a buffer nothing has ever been
+written to. A sentinel that shares a value with a real index is a bug waiting for its first input.
+
 ### Every sampler was the same sampler
 
 `create_sampler` took no arguments and built one default `wgpu::Sampler` for the whole game: all
