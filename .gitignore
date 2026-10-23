@@ -41,3 +41,8 @@ runs/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+/picture_temp
+*.log
+/graphflow-out
+/.graphflow
+/.graphflow-cache
