@@ -1,5 +1,7 @@
 package dev.birb.wgpu
 
+import dev.birb.wgpu.WGPUMC.Companion.MOD_ID
+import dev.birb.wgpu.WGPUMC.Companion.MOD_NAME
 import dev.birb.wgpu.backend.DisplayMode
 import dev.birb.wgpu.backend.WgpuRenderer
 import dev.birb.wgpu.render.Wgpu
@@ -24,8 +26,9 @@ import net.neoforged.neoforge.common.NeoForge
  * load the cdylib should still reach the title screen and say so; the alternative is a crash during
  * mod loading, with no window and no log line naming the library it wanted.
  */
-@Mod(value = WgpuMcMod.MOD_ID, dist = [Dist.CLIENT])
-class WgpuMcModClient(modEventBus: IEventBus) {
+@Mod(value = WGPUMC.MOD_ID, dist = [Dist.CLIENT])
+class WGPUMCClient(modEventBus: IEventBus) {
+
 	init {
 		modEventBus.addListener(::onClientSetup)
 		NeoForge.EVENT_BUS.addListener(::onClientTick)
@@ -50,7 +53,7 @@ class WgpuMcModClient(modEventBus: IEventBus) {
 				WgpuNative.loadWm()
 				WgpuNative.sendRunDirectory(FMLPaths.GAMEDIR.get().toAbsolutePath().normalize().toString())
 				WgpuNative.setPanicHook()
-				WgpuMcMod.LOGGER.info("wgpu-mc native bridge initialised")
+				WGPUMC.LOGGER.info("[$MOD_NAME] $MOD_ID native bridge initialized.")
 
 				// And the renderer, which needs the window the game has by now finished building. It
 				// reports its own failure rather than throwing: a client whose renderer could not be
@@ -60,12 +63,11 @@ class WgpuMcModClient(modEventBus: IEventBus) {
 					Wgpu.setRendererLive(true)
 				}
 			} catch (throwable: Throwable) {
-				WgpuMcMod.LOGGER.error(
-					"wgpu-mc could not bring the native renderer library up, so this client will run on " +
-						"Minecraft's own renderer: {}",
+				WGPUMC.LOGGER.error(
+					"[$MOD_NAME] $MOD_ID could not bring the native renderer library up, so this client will run on Minecraft's own renderer: {}.",
 					throwable.toString(),
 				)
-				WgpuMcMod.LOGGER.debug("wgpu-mc native bootstrap failure", throwable)
+				WGPUMC.LOGGER.debug("[$MOD_NAME] $MOD_ID native bootstrap failure.", throwable)
 			}
 		}
 	}

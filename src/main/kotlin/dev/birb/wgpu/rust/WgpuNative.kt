@@ -161,6 +161,46 @@ object WgpuNative {
 	external fun windowModeReloadResult(): Int
 
 	/**
+	 * The schema of every setting the renderer has, as a JSON document.
+	 *
+	 * This is what the options screen builds its rows from, and it is the renderer's answer rather than
+	 * this side's: each setting carries its name, its kind, its current value, the English description
+	 * and - for an enum - the values it offers. A setting added to `settings.rs` therefore appears on the
+	 * screen without anything here changing, which is the point of the schema existing at all.
+	 *
+	 * Read once when the pattern for the rows is built. It is a document rather than a struct because
+	 * this side has no way to describe a Rust type, and JSON is what both halves already parse.
+	 */
+	external fun getSettingsStructure(): String
+
+	/**
+	 * Every setting's *current* value, as the same JSON the config file holds.
+	 *
+	 * Separate from [getSettingsStructure] because the two are asked at different times for different
+	 * reasons: the schema says what may be set, this says what is. The screen reads both - the schema
+	 * for the headings and the tooltips, this for the values the rows start on - and
+	 * `RendererSettings` reads this one alone, cached for a second at a time, when a render path wants
+	 * one switch.
+	 */
+	external fun getSettings(): String
+
+	/**
+	 * Replaces the renderer's settings with the given document, and applies what can be applied live.
+	 *
+	 * **The document is the whole of the settings, not a patch**: it is parsed as the config file, so
+	 * every setting it does not name goes back to its default. That is why the options screen sends
+	 * every page's rows in one call rather than one page's - see `OptionPages.apply` - and why it puts
+	 * back the settings it does not draw itself.
+	 *
+	 * Also writes the file, which is what makes a setting that needs a restart take effect on the next
+	 * launch. `vsync` is the one that changes without one: this reconfigures the swapchain's present
+	 * mode as part of the apply.
+	 *
+	 * @return whether the document was understood and stored; `false` leaves the settings untouched
+	 */
+	external fun sendSettings(settings: String): Boolean
+
+	/**
 	 * Creates the renderer against a window, and returns its pointer.
 	 *
 	 * **The window is passed here rather than looked up later** so that Rust can create the surface
@@ -227,7 +267,7 @@ object WgpuNative {
 					// same library this build produced, so use it rather than refusing to start -
 					// the alternative is a crash on launch.
 					if (!libraryFile.exists()) throw denied
-					dev.birb.wgpu.WgpuMcMod.LOGGER.warn(
+					dev.birb.wgpu.WGPUMC.LOGGER.warn(
 						"wgpu: {} is locked by another process; using the copy already on disk",
 						libraryFile,
 					)

@@ -1,6 +1,6 @@
 package dev.birb.wgpu.gl
 
-import dev.birb.wgpu.WgpuMcMod
+import dev.birb.wgpu.WGPUMC
 import dev.birb.wgpu.backend.WgpuRenderer
 import dev.birb.wgpu.rust.WmJni
 import org.lwjgl.system.MemoryUtil
@@ -229,7 +229,7 @@ object GlTextures {
 
         val gpuFormat = GpuFormats.fromGl(internalFormat, format, type)
         if (entry.defined && (entry.width != width || entry.height != height || entry.gpuFormat != gpuFormat)) {
-            WgpuMcMod.LOGGER.debug(
+            WGPUMC.LOGGER.debug(
                 "wgpu-mc: texture {} redefined {}x{} -> {}x{}",
                 name, entry.width, entry.height, width, height,
             )
@@ -369,7 +369,7 @@ object GlTextures {
         if (tight) {
             val size = width.toLong() * height.toLong() * bpp.toLong()
             if (availableBytes != 0L && size > availableBytes) {
-                WgpuMcMod.LOGGER.warn("wgpu-mc: a {}x{} upload wants {} bytes and the buffer holds {}", width, height, size, availableBytes)
+                WGPUMC.LOGGER.warn("wgpu-mc: a {}x{} upload wants {} bytes and the buffer holds {}", width, height, size, availableBytes)
                 return
             }
             WmJni.writeToTexture(wm, entry.texture, address, size, level, 0, x, y, width, height)

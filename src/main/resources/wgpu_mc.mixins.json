@@ -6,6 +6,7 @@
   "client": [
     "core.GlBooleanStateMixin",
     "core.GlStateManagerMixin",
+    "core.OptionsScreenMixin",
     "core.RenderSystemMixin",
     "core.TimerQueryMixin",
     "render.WindowMixin"

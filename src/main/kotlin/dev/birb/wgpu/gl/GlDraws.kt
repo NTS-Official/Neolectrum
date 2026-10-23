@@ -1,6 +1,6 @@
 package dev.birb.wgpu.gl
 
-import dev.birb.wgpu.WgpuMcMod
+import dev.birb.wgpu.WGPUMC
 import dev.birb.wgpu.backend.WgpuRenderer
 import dev.birb.wgpu.rust.WmJni
 import org.lwjgl.system.MemoryUtil
@@ -178,6 +178,18 @@ object GlDraws {
 	/** The encoder the frame's passes are recorded into; 0 between frames. */
 	private var encoder = 0L
 
+	// A pass per draw, and why it is not a run. Holding one pass open across a layer's consecutive
+	// draws is what this renderer does on 26.1 - 3 passes a frame there, 177 here - and it was tried
+	// again here: the engine records texture uploads and every uniform write that misses the
+	// `queue.write_buffer` path into *one shared encoder* (`with_shared_encoder`), and an open pass
+	// locks that encoder. It does not raise at the call either: wgpu *invalidates* the encoder and
+	// answers `Ok(())`, so the frame dies later at `submit` as "Encoder is locked by a previously
+	// created render/compute pass". A run of draws measured 484,703 refused submissions and 370,380
+	// invalidated recordings in four minutes, so every one of those recording paths would have to
+	// learn to close the pass first. That is the batching work 26.1 does with an indirect record and
+	// a per-draw storage block, not a change to this loop - see AGENTS.md, "Batching Minecraft's own
+	// draws".
+
 	private val samplers = HashMap<Long, Long>()
 	private val pipelines = LinkedHashMap<Long, Compiled>()
 	private val uniformBuffers = HashMap<Int, Uniforms>()
@@ -346,7 +358,7 @@ object GlDraws {
 	private fun reportFlushes() {
 		val breakdown = flushReasons.entries.sortedByDescending { it.value }
 			.joinToString(", ") { "${it.key} x${it.value}" }
-		dev.birb.wgpu.WgpuMcMod.LOGGER.info(
+		dev.birb.wgpu.WGPUMC.LOGGER.info(
 			"wgpu: {} submissions since the last report - {}",
 			sinceReport, breakdown,
 		)
@@ -574,7 +586,7 @@ object GlDraws {
 			// compile names nothing about what it was handed, and every field below is a number the
 			// engine will turn into a format or a binding without a second opinion.
 			if (GlDraws.diagnose) {
-				WgpuMcMod.LOGGER.info(
+				WGPUMC.LOGGER.info(
 					"wgpu-mc: compiling {} -> colour format {}, depth {}, topology {}, cull {}, " +
 						"{} attribute(s) {}, uniforms {}",
 					programName,
@@ -621,7 +633,7 @@ object GlDraws {
 
 			val compiled = Compiled(pipeline, declared, kinds)
 			pipelines[key] = compiled
-			WgpuMcMod.LOGGER.info(
+			WGPUMC.LOGGER.info(
 				"wgpu-mc: program {} compiled to pipeline {} with {} binding(s) and {} attribute(s)",
 				programName,
 				pipeline,
@@ -1191,7 +1203,7 @@ object GlDraws {
 
 	private fun warnOnce(key: String, message: String) {
 		if (warned.add(key)) {
-			WgpuMcMod.LOGGER.warn("wgpu-mc: {}", message)
+			WGPUMC.LOGGER.warn("wgpu-mc: {}", message)
 		}
 	}
 }

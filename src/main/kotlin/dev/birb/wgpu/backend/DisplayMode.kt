@@ -1,6 +1,6 @@
 package dev.birb.wgpu.backend
 
-import dev.birb.wgpu.WgpuMcMod
+import dev.birb.wgpu.WGPUMC
 import dev.birb.wgpu.rust.WgpuNative
 import net.minecraft.client.Minecraft
 import org.lwjgl.glfw.GLFW
@@ -109,7 +109,7 @@ object DisplayMode {
                 .getDeclaredMethod("setMode")
                 .apply { isAccessible = true }
         } catch (failure: Throwable) {
-            WgpuMcMod.LOGGER.warn(
+            WGPUMC.LOGGER.warn(
                 "wgpu: the game's window-mode method could not be reached, so only the modes the game " +
                     "applies by itself are available and a mode change may not take effect",
                 failure,
@@ -177,9 +177,9 @@ object DisplayMode {
                 applyBorderless(window)
             }
 
-            WgpuMcMod.LOGGER.info("wgpu: the window is in {} mode", chosen)
+            WGPUMC.LOGGER.info("wgpu: the window is in {} mode", chosen)
         } catch (failure: Throwable) {
-            WgpuMcMod.LOGGER.warn("wgpu: could not put the window into a new mode", failure)
+            WGPUMC.LOGGER.warn("wgpu: could not put the window into a new mode", failure)
         }
     }
 
@@ -257,7 +257,7 @@ object DisplayMode {
             appliedField.isAccessible = true
             appliedField.setBoolean(window, fullscreen)
         } catch (failure: Throwable) {
-            WgpuMcMod.LOGGER.warn(
+            WGPUMC.LOGGER.warn(
                 "wgpu: the game's fullscreen flag could not be set, so the window keeps its current mode",
                 failure,
             )
@@ -275,7 +275,7 @@ object DisplayMode {
         field.isAccessible = true
         field.getLong(window)
     } catch (failure: Throwable) {
-        WgpuMcMod.LOGGER.warn("wgpu: the window's handle could not be read", failure)
+        WGPUMC.LOGGER.warn("wgpu: the window's handle could not be read", failure)
         null
     }
 

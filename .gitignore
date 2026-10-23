@@ -64,3 +64,7 @@ repo/
 
 # Kotlin's incremental-build scratch, written by the compiler at the project root
 .kotlin/
+
+# Scratch screenshots taken while checking a change by eye.
+picture_temp/
+

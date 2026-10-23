@@ -423,7 +423,7 @@ this can have: the branch is Kotlin, and the failure was silent rather than loud
 
 The same launch also says what it loaded, because the renderer's own line about it is dropped: the
 config is read during mod construction, and `env_logger` is installed later, by `setPanicHook` - so
-`Loaded settings: …` went to a logger that did not exist yet. `WgpuMcModClient` reads the same
+`Loaded settings: …` went to a logger that did not exist yet. `WGPUMCClient` reads the same
 document back once the bridge is up:
 
 ```
@@ -2479,7 +2479,7 @@ world session, where compiling both variants of every precompiled pipeline put i
 
 ### Neither compiler checks the two bridges, so a test does
 
-`WgpuNative.kt` names the native methods it wants, `WmNative.kt` names the C entry points and the
+`WGPUNative.kt` names the native methods it wants, `WmNative.kt` names the C entry points and the
 byte offsets of every struct field, and Rust names what it actually exports. Neither language knows
 about the other's list, and every way the two can disagree is a *runtime* failure rather than a
 compile error:
@@ -2495,7 +2495,7 @@ compile error:
 `rust/wgpu-mc-jni/src/abi_tests.rs` therefore reads both Kotlin files, with `include_str!` (so
 editing either one re-runs the test in `cargo test`), and checks them against this crate:
 
-- every `external fun` in `WgpuNative.kt` has a `#[jni_fn]` here, with the same JVM argument count
+- every `external fun` in `WGPUNative.kt` has a `#[jni_fn]` here, with the same JVM argument count
   (Rust's two leading parameters are the `JNIEnv` and the class, so they do not count);
 - every `handle("name", ...)` in `WmNative.kt` is a `#[no_mangle] extern "C"` export with the same
   argument count, and no export is left unbound;
@@ -7220,7 +7220,7 @@ after the JVM has stopped drawing the section itself.
   section offered twice is one place in the queue and not two, the queue is oldest-first, and past
   `MAX_WAITING_BAKES` an offer is refused while a section that already has a place is still answered `true`.
 - **The ABI test earned its keep.** `abi_tests::every_jni_declaration_has_an_implementation` failed the moment
-  `retryBakes` existed in Rust and not in `WgpuNative.kt`, naming the missing declaration - which is the one
+  `retryBakes` existed in Rust and not in `WGPUNative.kt`, naming the missing declaration - which is the one
   way this kind of change goes wrong silently on the other side of the bridge.
 - **Not measured: CPU time.** There is no timing instrumentation on either side of the bridge, so what this
   saves is an argument from the code rather than a number. The round trip it removes is one Minecraft chunk

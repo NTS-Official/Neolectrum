@@ -1,6 +1,6 @@
 package dev.birb.wgpu.gl
 
-import dev.birb.wgpu.WgpuMcMod
+import dev.birb.wgpu.WGPUMC
 import dev.birb.wgpu.backend.WgpuRenderer
 import dev.birb.wgpu.rust.WmJni
 
@@ -66,7 +66,7 @@ object GlPresent {
 			WmJni.configureSurface(wm, width, height, PRESENT_MODE_FROM_SETTINGS)
 			configuredWidth = width
 			configuredHeight = height
-			WgpuMcMod.LOGGER.info("wgpu-mc: swapchain configured for the game's own target, {}x{}", width, height)
+			WGPUMC.LOGGER.info("wgpu-mc: swapchain configured for the game's own target, {}x{}", width, height)
 		}
 
 		val started = System.nanoTime()
@@ -77,7 +77,7 @@ object GlPresent {
 			// and dropped rather than treated as a failure to render.
 			emptyAcquires++
 			if (emptyAcquires == 1L) {
-				WgpuMcMod.LOGGER.info(
+				WGPUMC.LOGGER.info(
 					"wgpu-mc: the surface handed over no image for a frame this side had already drawn; that is an occluded or minimised window, not a lost frame",
 				)
 			}
@@ -94,7 +94,7 @@ object GlPresent {
 		lastPresentNanos = elapsed
 		presents++
 		if (presents == 1L) {
-			WgpuMcMod.LOGGER.info(
+			WGPUMC.LOGGER.info(
 				"wgpu-mc: the game's own frame reached the window, {}x{}, drawn by this renderer through the GL seam",
 				width,
 				height,

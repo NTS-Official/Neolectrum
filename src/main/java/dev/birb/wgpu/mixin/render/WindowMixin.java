@@ -1,7 +1,7 @@
 package dev.birb.wgpu.mixin.render;
 
 import com.mojang.blaze3d.platform.Window;
-import dev.birb.wgpu.WgpuMcMod;
+import dev.birb.wgpu.WGPUMC;
 import dev.birb.wgpu.backend.WgpuRenderer;
 import dev.birb.wgpu.render.GlSeam;
 import org.lwjgl.glfw.GLFW;
@@ -139,7 +139,7 @@ public class WindowMixin {
 
 	private static GLFWErrorCallbackI wgpuBootErrorCallback() {
 		if (wgpuBootErrorCallback == null) {
-			wgpuBootErrorCallback = (error, description) -> WgpuMcMod.LOGGER.warn(
+			wgpuBootErrorCallback = (error, description) -> WGPUMC.LOGGER.warn(
 				"wgpu-mc: GLFW error {}: {} - the window was created without a GL context on purpose, so this one is expected",
 				error,
 				MemoryUtil.memUTF8(description)
@@ -173,7 +173,7 @@ public class WindowMixin {
 	)
 	private GLCapabilities wgpuSkipCreateCapabilities() {
 		if (GlSeam.isGlWindowDisabled()) {
-			WgpuMcMod.LOGGER.info(
+			WGPUMC.LOGGER.info(
 				"wgpu-mc: the window has no GL context, so no capabilities are created for it; GL is answered by this mod from here on"
 			);
 			return null;

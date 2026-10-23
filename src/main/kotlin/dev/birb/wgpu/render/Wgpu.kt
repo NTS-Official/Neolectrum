@@ -1,6 +1,6 @@
 package dev.birb.wgpu.render
 
-import dev.birb.wgpu.WgpuMcMod
+import dev.birb.wgpu.WGPUMC
 import net.minecraft.client.Minecraft
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.block.state.BlockState
@@ -46,14 +46,14 @@ object Wgpu {
 	 */
 	@JvmStatic
 	fun rustPanic(message: String) {
-		WgpuMcMod.LOGGER.error(message)
+		WGPUMC.LOGGER.error(message)
 		throw IllegalStateException(message)
 	}
 
 	/** The engine's own log lines that it has no logger for. */
 	@JvmStatic
 	fun rustDebug(message: String) {
-		WgpuMcMod.LOGGER.info("[Engine] {}", message)
+		WGPUMC.LOGGER.info("[Engine] {}", message)
 	}
 
 	/**

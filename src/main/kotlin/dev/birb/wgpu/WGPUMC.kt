@@ -15,14 +15,16 @@ import org.slf4j.LoggerFactory
  * subscribes to the renderer's own setup events; here nothing is wired up until there is a renderer
  * to wire, and a class that takes the bus but never uses it hides the moment it starts mattering.
  */
-@Mod(WgpuMcMod.MOD_ID)
-class WgpuMcMod {
+@Mod(WGPUMC.MOD_ID)
+class WGPUMC {
 	init {
-		LOGGER.info("Neolectrum {} on Minecraft 1.21.1 (NeoForge, Java 21)", MOD_ID)
+		LOGGER.info("[$MOD_ID] $MOD_NAME is running on Minecraft 1.21.1 (NeoForge, Java 21)")
 	}
 
 	companion object {
 		const val MOD_ID = "wgpu_mc"
+		const val MOD_NAME = "Neolectrum"
+		const val CLASS_PATH = "dev.birb.wgpu"
 
 		/**
 		 * Named the same as the 26.1 branch's logger on purpose: the two branches share their log
@@ -30,6 +32,6 @@ class WgpuMcMod {
 		 * nobody can grep for across both.
 		 */
 		@JvmField
-		val LOGGER: Logger = LoggerFactory.getLogger("wgpu-mc")
+		val LOGGER: Logger = LoggerFactory.getLogger(MOD_ID)
 	}
 }

@@ -1,6 +1,6 @@
 package dev.birb.wgpu.gl
 
-import dev.birb.wgpu.WgpuMcMod
+import dev.birb.wgpu.WGPUMC
 import dev.birb.wgpu.backend.WgpuRenderer
 import dev.birb.wgpu.rust.WmJni
 import org.lwjgl.system.MemoryUtil
@@ -429,7 +429,7 @@ object GlBuffers {
 	private fun warnOnce(message: String) {
 		if (!warned) {
 			warned = true
-			WgpuMcMod.LOGGER.warn("wgpu-mc: {}", message)
+			WGPUMC.LOGGER.warn("wgpu-mc: {}", message)
 		}
 	}
 }

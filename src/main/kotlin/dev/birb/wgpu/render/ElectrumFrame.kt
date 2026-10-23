@@ -1,6 +1,6 @@
 package dev.birb.wgpu.render
 
-import dev.birb.wgpu.WgpuMcMod
+import dev.birb.wgpu.WGPUMC
 import dev.birb.wgpu.backend.WgpuRenderer
 import dev.birb.wgpu.gl.GlFramebuffers
 import dev.birb.wgpu.rust.WmJni
@@ -124,7 +124,7 @@ object ElectrumFrame {
 
         presents++
         if (presents == 1L || presents % 300L == 0L) {
-            WgpuMcMod.LOGGER.info(
+            WGPUMC.LOGGER.info(
                 "wgpu-mc: presented {} frame(s) wgpu drew, {}x{}",
                 presents,
                 width,
@@ -155,7 +155,7 @@ object ElectrumFrame {
             return
         }
         reported = true
-        WgpuMcMod.LOGGER.warn(
+        WGPUMC.LOGGER.warn(
             "wgpu-mc: {} frame(s) reached the present and only {} went to the window: no renderer {}, " +
                 "no window target {}, no swapchain image {}",
             noRenderer + noWindowView + noSurface + presents,

@@ -1,6 +1,6 @@
 package dev.birb.wgpu.gl
 
-import dev.birb.wgpu.WgpuMcMod
+import dev.birb.wgpu.WGPUMC
 import dev.birb.wgpu.backend.WgpuRenderer
 import dev.birb.wgpu.rust.WmJni
 
@@ -265,7 +265,7 @@ object GlFramebuffers {
             windowTextureView = WmJni.createTextureView(wm, windowTexture, 0, 0, 1)
             windowTextureWidth = width
             windowTextureHeight = height
-            WgpuMcMod.LOGGER.info("wgpu-mc: the window target is now {}x{}", width, height)
+            WGPUMC.LOGGER.info("wgpu-mc: the window target is now {}x{}", width, height)
         }
 
         return windowTextureView
@@ -393,7 +393,7 @@ object GlFramebuffers {
         if (GlState.boundDrawFramebuffer == 0) {
             windowClears++
             if (windowClears == 1) {
-                dev.birb.wgpu.WgpuMcMod.LOGGER.info(
+                dev.birb.wgpu.WGPUMC.LOGGER.info(
                     "wgpu-mc: the game cleared the window itself (mask {}); the frame's own pass owns that target, so it is counted rather than encoded",
                     mask,
                 )
@@ -444,7 +444,7 @@ object GlFramebuffers {
         // read from, and whether it is going to the window (0) or to another render target, is the whole
         // difference between a present and a copy, and nothing else says it.
         if (blitCalls++ == 0L) {
-            dev.birb.wgpu.WgpuMcMod.LOGGER.info(
+            dev.birb.wgpu.WGPUMC.LOGGER.info(
                 "wgpu-mc: the first blit reads framebuffer {} and draws into {} (0 is the window), mask 0x{}",
                 GlState.boundReadFramebuffer,
                 GlState.boundDrawFramebuffer,
@@ -481,7 +481,7 @@ object GlFramebuffers {
                 // A present that does not happen has to say so. The frame is finished either way, and
                 // "the window never changed" is what all three of these misses look like from outside.
                 if (blitMisses++ == 0L) {
-                    dev.birb.wgpu.WgpuMcMod.LOGGER.warn(
+                    dev.birb.wgpu.WGPUMC.LOGGER.warn(
                         "wgpu-mc: a blit into the window could not be presented - framebuffer {} is {}, its " +
                             "colour attachment is {}, and that texture is {}. All three have to name something " +
                             "this side holds, or the frame never reaches the screen.",

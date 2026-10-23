@@ -1,6 +1,6 @@
 package dev.birb.wgpu.backend
 
-import dev.birb.wgpu.WgpuMcMod
+import dev.birb.wgpu.WGPUMC
 import dev.birb.wgpu.rust.WmJni
 import dev.birb.wgpu.rust.WgpuNative
 import net.minecraft.client.Minecraft
@@ -61,7 +61,7 @@ object WgpuRenderer {
 	@JvmStatic
 	fun create(): Boolean {
 		val client = Minecraft.getInstance() ?: run {
-			WgpuMcMod.LOGGER.error("wgpu-mc: there is no client to take a window from")
+			WGPUMC.LOGGER.error("wgpu-mc: there is no client to take a window from")
 			return false
 		}
 
@@ -94,17 +94,17 @@ object WgpuRenderer {
 		try {
 			WgpuNative.loadWm()
 		} catch (throwable: Throwable) {
-			WgpuMcMod.LOGGER.error(
+			WGPUMC.LOGGER.error(
 				"wgpu-mc: the native renderer library could not be loaded, so this client will run on " +
 					"Minecraft's own renderer: {}",
 				throwable.toString(),
 			)
-			WgpuMcMod.LOGGER.debug("wgpu-mc native library load failure", throwable)
+			WGPUMC.LOGGER.debug("wgpu-mc native library load failure", throwable)
 			return false
 		}
 
 		if (windowHandle == 0L) {
-			WgpuMcMod.LOGGER.error("wgpu-mc: there is no window to put a renderer on")
+			WGPUMC.LOGGER.error("wgpu-mc: there is no window to put a renderer on")
 			return false
 		}
 
@@ -121,14 +121,14 @@ object WgpuRenderer {
 			val created = WgpuNative.createWmRendererOnWindow(display, window, width[0], height[0])
 
 			if (created == 0L) {
-				WgpuMcMod.LOGGER.error(
+				WGPUMC.LOGGER.error(
 					"wgpu-mc: the renderer could not be created on this window, so nothing will be " +
 						"drawn by it; the log above says which step failed",
 				)
 				false
 			} else {
 				handle = created
-				WgpuMcMod.LOGGER.info(
+				WGPUMC.LOGGER.info(
 					"wgpu-mc: renderer created on a {}x{} window",
 					width[0],
 					height[0],
@@ -136,8 +136,8 @@ object WgpuRenderer {
 				true
 			}
 		} catch (throwable: Throwable) {
-			WgpuMcMod.LOGGER.error("wgpu-mc: creating the renderer failed: {}", throwable.toString())
-			WgpuMcMod.LOGGER.debug("wgpu-mc renderer creation failure", throwable)
+			WGPUMC.LOGGER.error("wgpu-mc: creating the renderer failed: {}", throwable.toString())
+			WGPUMC.LOGGER.debug("wgpu-mc renderer creation failure", throwable)
 			false
 		}
 	}
@@ -176,7 +176,7 @@ object WgpuRenderer {
 		return try {
 			WmJni.maxTextureSize(current)
 		} catch (throwable: Throwable) {
-			WgpuMcMod.LOGGER.warn(
+			WGPUMC.LOGGER.warn(
 				"wgpu-mc: the device could not be asked for its largest texture, so the game is told {}: {}",
 				FALLBACK_MAX_TEXTURE_SIZE,
 				throwable.toString(),
@@ -203,7 +203,7 @@ object WgpuRenderer {
 		return try {
 			WmJni.minUniformOffsetAlignment(current)
 		} catch (throwable: Throwable) {
-			WgpuMcMod.LOGGER.warn(
+			WGPUMC.LOGGER.warn(
 				"wgpu-mc: the device could not be asked for its uniform offset alignment, so the game is told {}: {}",
 				FALLBACK_UNIFORM_OFFSET_ALIGNMENT,
 				throwable.toString(),

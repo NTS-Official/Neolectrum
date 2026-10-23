@@ -19,7 +19,7 @@ import java.io.IOException
  * a `FileNotFoundException` escaping this method would be reported against the wrong call. Every failure
  * here is an empty answer instead, which is what `None` means on the other side.
  */
-object WgpuResourceProvider {
+object ResourceProvider {
 	/**
 	 * The manager a reload is currently running against, or null outside a reload.
 	 *
