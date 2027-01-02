@@ -65,6 +65,28 @@ object BlockRegistryFeed {
 	 * them positionally: block ids are what it bakes `variants` models from, states are what it bakes
 	 * `multipart` ones from, and a state's `blockId` is which of those blocks it belongs to.
 	 */
+	/**
+	 * Applies the packed key table `cacheBlockStates` computed, one entry per registered state in the
+	 * same order. Calls [dev.birb.wgpu.render.Wgpu.helperSetBlockStateIndex] for each state so its
+	 * key is recorded and its face flags are described and sent back before the native bake finishes.
+	 */
+	@JvmStatic
+	fun applyBlockStateKeys(keys: IntArray) {
+		val count = minOf(keys.size, states.size)
+		if (keys.size != states.size) {
+			WgpuMcMod.LOGGER.warn(
+				"wgpu: the native block key table has {} entry(s) for {} registered state(s); applying {}",
+				keys.size,
+				states.size,
+				count,
+			)
+		}
+
+		for (index in 0 until count) {
+			dev.birb.wgpu.render.Wgpu.helperSetBlockStateIndex(states[index], keys[index])
+		}
+	}
+
 	@JvmStatic
 	fun replay() {
 		for (blockId in blockIds) {

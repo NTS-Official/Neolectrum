@@ -26,7 +26,8 @@ val modId = "wgpu_mc"
 val modName = "Neolectrum"
 val modLicense = "MPLv2"
 val loaderVersionRange = "[3,)"
-// Minecraft 26.1 is the new stable modding baseline; 26.2 is the next feature release.
+// Minecraft 26.1 is the new stable modding baseline; 26.1.x hotfixes share this range and 26.2 is
+// the next feature release.
 val minecraftVersionRange = "[$neoforgeMinecraftVersion,$neoforgeMinecraftVersion.999)"
 
 group = neoforgeMavenGroup

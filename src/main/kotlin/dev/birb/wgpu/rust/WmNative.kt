@@ -63,6 +63,38 @@ object WmNative {
     /** `struct RawArray_X { const struct X *contents; uint64_t size; }` - one layout serves them all. */
     @JvmField val RAW_ARRAY: MemoryLayout = MemoryLayout.structLayout(PTR, LONG)
 
+    /** `struct FfiBuffer { uint8_t *ptr; uint64_t len; }` - Rust owns the bytes until freed. */
+    @JvmField val FFI_BUFFER: MemoryLayout = MemoryLayout.structLayout(PTR, LONG)
+    const val FFI_BUFFER_PTR = 0L
+    const val FFI_BUFFER_LEN = 8L
+
+    /**
+     * `struct EngineCallbacks` - ten nullable function pointers in Rust, all installed non-null by
+     * [WmUpcalls]. Laid out as ten addresses; `abi_tests` checks the offsets.
+     */
+    @JvmField val ENGINE_CALLBACKS: MemoryLayout = MemoryLayout.structLayout(
+        PTR, // read_resource
+        PTR, // block_color
+        PTR, // fluid_color
+        PTR, // section_tints
+        PTR, // section_fluid_tints
+        PTR, // block_textures_changed
+        PTR, // display_mode_reapply
+        PTR, // rust_debug
+        PTR, // rust_panic
+        PTR, // set_part_index
+    )
+    const val CALLBACK_READ_RESOURCE = 0L
+    const val CALLBACK_BLOCK_COLOR = 8L
+    const val CALLBACK_FLUID_COLOR = 16L
+    const val CALLBACK_SECTION_TINTS = 24L
+    const val CALLBACK_SECTION_FLUID_TINTS = 32L
+    const val CALLBACK_BLOCK_TEXTURES_CHANGED = 40L
+    const val CALLBACK_DISPLAY_MODE_REAPPLY = 48L
+    const val CALLBACK_RUST_DEBUG = 56L
+    const val CALLBACK_RUST_PANIC = 64L
+    const val CALLBACK_SET_PART_INDEX = 72L
+
     /** `struct BlazeRenderPassDescriptor { const RawArray_...f32x4 *attachments; const BlazeAttachmentDescriptor_f64 *depth_attachment; }` */
     @JvmField val RENDER_PASS_DESCRIPTOR: MemoryLayout = MemoryLayout.structLayout(PTR, PTR)
 
@@ -862,5 +894,228 @@ object WmNative {
 
     @JvmField val dropSurface: MethodHandle =
         handle("drop_surface", FunctionDescriptor.ofVoid(PTR))
+
+    // ------------------------------------------------------------------
+    // Gameplay bridge (all C ABI through Panama, no JNI)
+    // ------------------------------------------------------------------
+
+    @JvmField val getSettingsStructure: MethodHandle =
+        handle("get_settings_structure", FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, PTR))
+
+    @JvmField val getSettings: MethodHandle =
+        handle("get_settings", FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, PTR))
+
+    @JvmField val sendSettings: MethodHandle =
+        handle("send_settings", FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, PTR, LONG))
+
+    @JvmField val sendRunDirectory: MethodHandle =
+        handle("send_run_directory", FunctionDescriptor.ofVoid(PTR, LONG))
+
+    @JvmField val getBackend: MethodHandle =
+        handle("get_backend", FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, PTR))
+
+    @JvmField val getAdapterInfo: MethodHandle =
+        handle("get_adapter_info", FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, PTR))
+
+    @JvmField val registerBlockState: MethodHandle =
+        handle("register_block_state", FunctionDescriptor.ofVoid(PTR, LONG, PTR, LONG))
+
+    @JvmField val registerSprite: MethodHandle =
+        handle(
+            "register_sprite",
+            FunctionDescriptor.ofVoid(PTR, LONG, FLOAT, FLOAT, FLOAT, FLOAT, INT, INT),
+        )
+
+    @JvmField val setVisibleSections: MethodHandle =
+        handle("set_visible_sections", FunctionDescriptor.ofVoid(PTR, LONG))
+
+    @JvmField val queuedBakes: MethodHandle =
+        handle("queued_bakes", FunctionDescriptor.of(INT))
+
+    @JvmField val maxQueuedBakes: MethodHandle =
+        handle("max_queued_bakes", FunctionDescriptor.of(INT))
+
+    @JvmField val arenaSections: MethodHandle =
+        handle("arena_sections", FunctionDescriptor.of(INT))
+
+    @JvmField val terrainArenaAtCapacity: MethodHandle =
+        handle("terrain_arena_at_capacity", FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN))
+
+    @JvmField val registerBlockStateFaceFlags: MethodHandle =
+        handle(
+            "register_block_state_face_flags",
+            FunctionDescriptor.ofVoid(INT, INT, INT, INT, INT, FLOAT, INT, INT),
+        )
+
+    @JvmField val setWorldRenderState: MethodHandle =
+        handle("set_world_render_state", FunctionDescriptor.ofVoid(ValueLayout.JAVA_BOOLEAN))
+
+    @JvmField val createPalette: MethodHandle =
+        handle("create_palette", FunctionDescriptor.of(LONG))
+
+    @JvmField val destroyPalette: MethodHandle =
+        handle("destroy_palette", FunctionDescriptor.ofVoid(LONG))
+
+    @JvmField val clearPalette: MethodHandle =
+        handle("clear_palette", FunctionDescriptor.ofVoid(LONG))
+
+    @JvmField val paletteIndex: MethodHandle =
+        handle("palette_index", FunctionDescriptor.of(INT, LONG, INT))
+
+    @JvmField val paletteSize: MethodHandle =
+        handle("palette_size", FunctionDescriptor.of(INT, LONG))
+
+    @JvmField val createPaletteStorage: MethodHandle =
+        handle(
+            "create_palette_storage",
+            FunctionDescriptor.of(LONG, PTR, LONG, INT, INT, LONG, INT, INT, INT, INT),
+        )
+
+    @JvmField val paletteReadPacket: MethodHandle =
+        handle("palette_read_packet", FunctionDescriptor.of(INT, LONG, PTR, LONG, INT, PTR, LONG))
+
+    @JvmField val registerBlock: MethodHandle =
+        handle("register_block", FunctionDescriptor.ofVoid(PTR, LONG))
+
+    @JvmField val blocksCached: MethodHandle =
+        handle("blocks_cached", FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN))
+
+    @JvmField val beginBlockBake: MethodHandle =
+        handle("begin_block_bake", FunctionDescriptor.ofVoid(ValueLayout.JAVA_BOOLEAN))
+
+    @JvmField val cacheBlockStates: MethodHandle =
+        handle("cache_block_states", FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, PTR))
+
+    @JvmField val finishBlockStates: MethodHandle =
+        handle("finish_block_states", FunctionDescriptor.ofVoid())
+
+    @JvmField val blockBakeDiagnostics: MethodHandle =
+        handle("block_bake_diagnostics", FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, PTR))
+
+    @JvmField val setCutoutLeaves: MethodHandle =
+        handle("set_cutout_leaves", FunctionDescriptor.ofVoid(ValueLayout.JAVA_BOOLEAN))
+
+    @JvmField val setTextureFiltering: MethodHandle =
+        handle("set_texture_filtering", FunctionDescriptor.ofVoid(INT))
+
+    @JvmField val setMaxAnisotropyBit: MethodHandle =
+        handle("set_max_anisotropy_bit", FunctionDescriptor.ofVoid(INT))
+
+    @JvmField val setCardinalLighting: MethodHandle =
+        handle("set_cardinal_lighting", FunctionDescriptor.ofVoid(FLOAT, FLOAT, FLOAT, FLOAT, FLOAT, FLOAT))
+
+    @JvmField val windowMode: MethodHandle =
+        handle("window_mode", FunctionDescriptor.of(INT))
+
+    @JvmField val windowModeReloadResult: MethodHandle =
+        handle("window_mode_reload_result", FunctionDescriptor.of(INT))
+
+    @JvmField val setFullscreenMode: MethodHandle =
+        handle("set_fullscreen_mode", FunctionDescriptor.ofVoid(INT))
+
+    @JvmField val atlasFaceCounts: MethodHandle =
+        handle("atlas_face_counts", FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, PTR))
+
+    @JvmField val watchedBlockFaces: MethodHandle =
+        handle("watched_block_faces", FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, PTR))
+
+    @JvmField val bakeSections: MethodHandle =
+        handle("bake_sections", FunctionDescriptor.of(INT, INT, INT, INT, LONG, INT))
+
+    @JvmField val retryBakes: MethodHandle =
+        handle("retry_bakes", FunctionDescriptor.of(INT, INT))
+
+    @JvmField val clearSections: MethodHandle =
+        handle("clear_sections", FunctionDescriptor.of(INT))
+
+    @JvmField val refusedSections: MethodHandle =
+        handle("refused_sections", FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, PTR))
+
+    @JvmField val setMatrix: MethodHandle =
+        handle("set_matrix", FunctionDescriptor.ofVoid(INT, PTR, LONG))
+
+    @JvmField val setFogEnvironment: MethodHandle =
+        handle("set_fog_environment", FunctionDescriptor.ofVoid(PTR, LONG))
+
+    @JvmField val registerEntities: MethodHandle =
+        handle("register_entities", FunctionDescriptor.ofVoid(PTR, LONG))
+
+    @JvmField val scheduleStop: MethodHandle =
+        handle("schedule_stop", FunctionDescriptor.ofVoid())
+
+    @JvmField val reloadShaders: MethodHandle =
+        handle("reload_shaders", FunctionDescriptor.ofVoid())
+
+    @JvmField val createWmRenderer: MethodHandle =
+        handle("create_wm_renderer", FunctionDescriptor.of(PTR))
+
+    @JvmField val createWmRendererOnWindow: MethodHandle =
+        handle("create_wm_renderer_on_window", FunctionDescriptor.of(PTR, LONG, LONG, INT, INT))
+
+    @JvmField val setCameraSection: MethodHandle =
+        handle("set_camera_section", FunctionDescriptor.ofVoid(INT, INT, INT))
+
+    @JvmField val setRenderDistance: MethodHandle =
+        handle("set_render_distance", FunctionDescriptor.ofVoid(INT))
+
+    @JvmField val setEngineCallbacks: MethodHandle =
+        handle("set_engine_callbacks", FunctionDescriptor.of(ValueLayout.JAVA_BOOLEAN, PTR))
+
+    @JvmField val setPanicHook: MethodHandle =
+        handle("set_panic_hook", FunctionDescriptor.ofVoid())
+
+    @JvmField val freeBytes: MethodHandle =
+        handle("free_bytes", FunctionDescriptor.ofVoid(PTR, LONG))
+
+    /**
+     * Copies a Rust-owned [`FfiBuffer`] out to a Kotlin [ByteArray], frees it, and returns the bytes.
+     * The [MemorySegment] must have been allocated with [FFI_BUFFER].
+     */
+    @JvmStatic
+    fun takeFfiBuffer(out: MemorySegment): ByteArray {
+        val ptr = out.get(PTR, FFI_BUFFER_PTR) as MemorySegment
+        val len = out.get(LONG, FFI_BUFFER_LEN)
+
+        if (len <= 0L || ptr.address() == 0L) {
+            return ByteArray(0)
+        }
+
+        val bytes = ByteArray(len.toInt())
+        MemorySegment.copy(ptr.reinterpret(len), ValueLayout.JAVA_BYTE, 0L, bytes, 0, len.toInt())
+        freeBytes.invokeExact(ptr, len) as Unit
+        return bytes
+    }
+
+    /** Allocates an [FFI_BUFFER] in [arena] and returns it for a downcall's output argument. */
+    @JvmStatic
+    fun allocateFfiBuffer(arena: Arena): MemorySegment = arena.allocate(FFI_BUFFER)
+
+    /** Copies [values] into an off-heap segment in [arena] for a downcall's pointer argument. */
+    @JvmStatic
+    fun copyLongs(arena: Arena, values: LongArray): MemorySegment {
+        val segment = arena.allocate(if (values.isEmpty()) 8L else values.size.toLong() * 8L, 8L)
+        if (values.isNotEmpty()) {
+            MemorySegment.copy(values, 0, segment, ValueLayout.JAVA_LONG, 0L, values.size)
+        }
+        return segment
+    }
+
+    @JvmStatic
+    fun copyFloats(arena: Arena, values: FloatArray): MemorySegment {
+        val segment = arena.allocate(if (values.isEmpty()) 4L else values.size.toLong() * 4L, 4L)
+        if (values.isNotEmpty()) {
+            MemorySegment.copy(values, 0, segment, ValueLayout.JAVA_FLOAT, 0L, values.size)
+        }
+        return segment
+    }
+
+    @JvmStatic
+    fun copyBytes(arena: Arena, values: ByteArray): MemorySegment {
+        val segment = arena.allocate(if (values.isEmpty()) 1L else values.size.toLong(), 1L)
+        if (values.isNotEmpty()) {
+            MemorySegment.copy(values, 0, segment, ValueLayout.JAVA_BYTE, 0L, values.size)
+        }
+        return segment
+    }
 }
 
